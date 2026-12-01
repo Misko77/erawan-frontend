@@ -1,9 +1,11 @@
-import { Badge, Button, Center, Group, Loader, Paper, Stack, Table, Text, Title } from '@mantine/core'
+import { ActionIcon, Badge, Button, Center, Group, Loader, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
-import { IconPlus } from '@tabler/icons-react'
+import { IconPencil, IconPlus } from '@tabler/icons-react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { getTrainings, trainingTypeColors, trainingTypeLabels } from '../api/trainings.ts'
+import { getTrainings, trainingTypeColors, trainingTypeLabels, type Training } from '../api/trainings.ts'
 import { useApi } from '../api/useApi.ts'
+import EditTrainingModal from '../components/EditTrainingModal.tsx'
 import ErrorAlert from '../components/ErrorAlert.tsx'
 import { addDaysIsoDate, formatDate, todayIsoDate } from '../utils/format.ts'
 
@@ -32,6 +34,7 @@ function TrainingsPage() {
     (signal) => getTrainings({ from, to }, signal),
     [from, to],
   )
+  const [editing, setEditing] = useState<Training>()
 
   return (
     <Stack gap="lg">
@@ -79,6 +82,7 @@ function TrainingsPage() {
                   <Table.Th>Dátum</Table.Th>
                   <Table.Th>Typ</Table.Th>
                   <Table.Th>Vytvoril</Table.Th>
+                  <Table.Th w={1} />
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -101,11 +105,27 @@ function TrainingsPage() {
                         </Badge>
                       </Table.Td>
                       <Table.Td>{training.createdBy}</Table.Td>
+                      <Table.Td>
+                        <Tooltip label="Upraviť">
+                          <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            aria-label={'Upraviť tréning ' + formatDate(training.date)}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setEditing(training)
+                            }}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          >
+                            <IconPencil size={16} />
+                          </ActionIcon>
+                        </Tooltip>
+                      </Table.Td>
                     </Table.Tr>
                   ))
                 ) : (
                   <Table.Tr>
-                    <Table.Td colSpan={3}>
+                    <Table.Td colSpan={4}>
                       <Text c="dimmed" ta="center" py="md">Žiadne tréningy</Text>
                     </Table.Td>
                   </Table.Tr>
@@ -115,6 +135,13 @@ function TrainingsPage() {
           </Table.ScrollContainer>
         </Paper>
       )}
+
+      <EditTrainingModal
+        key={editing?.id}
+        training={editing}
+        onClose={() => setEditing(undefined)}
+        onSaved={reload}
+      />
     </Stack>
   )
 }

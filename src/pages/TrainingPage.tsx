@@ -1,12 +1,13 @@
 import { ActionIcon, Anchor, Badge, Button, Center, Checkbox, Group, Loader, Modal, Paper, Popover, ScrollArea, SimpleGrid, Stack, Table, Text, TextInput, Title, Tooltip, useMantineTheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconChevronLeft, IconSearch, IconUserMinus, IconUserPlus } from '@tabler/icons-react';
+import { IconChevronLeft, IconPencil, IconSearch, IconUserMinus, IconUserPlus } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client.ts';
 import { getMembers, type Member } from '../api/members.ts';
 import { getTraining, getTrainingMembers, setTrainingMembers, trainingTypeColors, trainingTypeLabels } from '../api/trainings.ts';
 import { useApi } from '../api/useApi.ts';
+import EditTrainingModal from '../components/EditTrainingModal.tsx';
 import ErrorAlert from '../components/ErrorAlert.tsx';
 import { formatDate, formatDateTime } from '../utils/format.ts';
 
@@ -299,6 +300,7 @@ function TrainingMembers({ trainingId }: { trainingId: string | number }) {
 function TrainingPage() {
   const { id = '' } = useParams();
   const { data: training, error, loading, reload } = useApi((signal) => getTraining(id, signal), [id]);
+  const [editOpened, setEditOpened] = useState(false);
 
   const backLink = (
     <Anchor component={Link} to="/trainings" size="sm">
@@ -343,12 +345,23 @@ function TrainingPage() {
   return (
     <Stack gap="lg">
       {backLink}
-      <Group gap="sm" align="center">
-        <Title>Tréning {formatDate(training.date)}</Title>
-        <Badge variant="light" size="lg" color={trainingTypeColors[training.type] ?? 'gray'}>
-          {typeLabel}
-        </Badge>
+      <Group justify="space-between" align="center">
+        <Group gap="sm" align="center">
+          <Title>Tréning {formatDate(training.date)}</Title>
+          <Badge variant="light" size="lg" color={trainingTypeColors[training.type] ?? 'gray'}>
+            {typeLabel}
+          </Badge>
+        </Group>
+        <Button variant="light" leftSection={<IconPencil size={16} />} onClick={() => setEditOpened(true)}>
+          Upraviť
+        </Button>
       </Group>
+      <EditTrainingModal
+        key={editOpened ? training.id : undefined}
+        training={editOpened ? training : undefined}
+        onClose={() => setEditOpened(false)}
+        onSaved={reload}
+      />
       <Paper withBorder shadow="xs" radius="md" p={{ base: 'md', sm: 'lg' }}>
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
           <Field label="Id" value={training.id} />
