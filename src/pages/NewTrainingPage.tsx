@@ -4,7 +4,7 @@ import { isNotEmpty, useForm } from '@mantine/form';
 import { IconChevronLeft } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { createTraining, trainingTypeLabels, type TrainingType } from '../api/trainings.ts';
+import { createTraining, trainingTypeOptions as typeOptions, type TrainingType } from '../api/trainings.ts';
 import ErrorAlert from '../components/ErrorAlert.tsx';
 import { todayIsoDate } from '../utils/format.ts';
 
@@ -12,11 +12,6 @@ type FormValues = {
   date: string;
   type: TrainingType | null;
 };
-
-const typeOptions = (Object.keys(trainingTypeLabels) as TrainingType[]).map((value) => ({
-  value,
-  label: trainingTypeLabels[value],
-}));
 
 function NewTrainingPage() {
   const navigate = useNavigate();
